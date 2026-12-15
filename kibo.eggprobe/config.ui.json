@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "title": "全图奇波蛋显示",
+  "description": "显示当前地图的未拾取奇波蛋。",
+  "fields": [
+    {
+      "key": "egg_font_size",
+      "type": "integer",
+      "label": "奇波蛋标记字号",
+      "min": 12,
+      "max": 48,
+      "step": 1,
+      "default": 20
+    },
+    {
+      "key": "toggle_hotkey",
+      "type": "hotkey",
+      "label": "切换奇波蛋显示",
+      "description": "设置一个单键，默认 [。",
+      "default": {"key": 219, "control": false, "alt": false, "shift": false}
+    }
+  ]
+}
