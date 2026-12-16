@@ -34,7 +34,7 @@ if not state then
     local function eggName(spawner)
         local item = spawner.resourceId
         if item == 550001 or item == 550018 then return '普通蛋' end
-        if item == 550019 then return '稀有普通蛋' end
+        if item == 550002 or item == 550019 then return '稀有普通蛋' end
         local pet = tables.TDPetEggTable.GetDataByWorldItemId(item)
         if not pet or pet.id <= 0 or pet.worldItemId ~= item then return nil end
         if pet.name ~= nil then return shortEggName(tostring(pet.name)) end
@@ -71,6 +71,21 @@ if not state then
     assert(font and L_CommonUtil.isValid(font), 'Microsoft YaHei font unavailable')
     state = {labels = {}, points = {}, font = font, visible = 0, remaining = 0, collected = 0, unknown = 0, total = 0, nameMapVersion = 2}
     local pendingColor, unknownColor = U.Color(1, 0.88, 0.46, 1), U.Color(0.9, 0.9, 0.9, 1)
+    local eggColors = {
+        ['普通蛋'] = U.Color(1, 1, 1, 1),
+        ['稀有普通蛋'] = U.Color(0.2, 0.55, 1, 1),
+        ['未识别蛋种'] = U.Color(0, 0, 0, 1),
+    }
+    local elementEggNames = {['火蛋'] = true, ['水蛋'] = true, ['冰蛋'] = true, ['风蛋'] = true,
+        ['木蛋'] = true, ['地蛋'] = true, ['雷蛋'] = true, ['光蛋'] = true, ['暗蛋'] = true}
+    local function eggColor(name)
+        if name == '稀有普通蛋' then return eggColors[name] end
+        if name == '未识别蛋种' then return eggColors[name] end
+        if name == '普通蛋' then return eggColors[name] end
+        if elementEggNames[name] then return U.Color(0.2, 0.85, 0.3, 1) end
+        if name then return U.Color(1, 0.2, 0.2, 1) end
+        return eggColors['普通蛋']
+    end
     local function alive(object) return object and L_CommonUtil.isValid(object) end
     local function label(i)
         if alive(state.labels[i]) then return state.labels[i] end
@@ -152,7 +167,7 @@ if not state then
             local width, height = U.Screen.width, U.Screen.height
             for _, point in ipairs(state.points) do
                 local position, status = point.pos, point.status
-                local color = status == 'pending' and pendingColor or unknownColor
+                local color = point.name and eggColor(point.name) or unknownColor
                 local p = camera:WorldToScreenPoint(position)
                 if p.z > 0 and p.x >= 0 and p.x <= width and p.y >= 0 and p.y <= height then
                     visible = visible + 1
@@ -162,7 +177,7 @@ if not state then
                     local prefix = point.name or unknownEggName
                     if status == 'unknown' then prefix = '状态未知 · ' .. prefix end
                     local caption = string.format('%s · %.0fm', prefix, U.Vector3.Distance(origin, position))
-                    if text.text ~= caption then text.text = caption; text.color = color end
+                    if text.text ~= caption or text.color ~= color then text.text = caption; text.color = color end
                     local w, h = math.min(text.preferredWidth + 8, size.x), fontSize * 1.6
                     rect.sizeDelta = U.Vector2(w, h)
                     rect.anchoredPosition = U.Vector2(math.max(w / 2, math.min(size.x - w / 2, p.x * size.x / width)),

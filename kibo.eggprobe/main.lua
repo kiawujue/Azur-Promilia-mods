@@ -1,7 +1,7 @@
 local mod = { manages_status = true }
 local marker_source = require('markers')
 local catalog_source = require('catalog_probe')
-local environment, elapsed, running, last, failed, catalog_pending
+local environment, elapsed, running, last, failed, catalog_requested
 local visible, held, last_key
 local input_guard = [==[
 local U = CS.UnityEngine
@@ -35,7 +35,7 @@ local function execute(ctx, source)
 end
 
 function mod.on_start(ctx)
-    environment, elapsed, running, last, failed, catalog_pending = nil, 0, false, nil, false, true
+    environment, elapsed, running, last, failed, catalog_requested = nil, 0, false, nil, false, false
     visible, held, last_key = true, false, nil
     ctx.report('ready', '等待大世界就绪')
 end
@@ -51,7 +51,7 @@ function mod.on_tick(ctx, dt)
         local ok, result = pcall(execute, ctx, input_guard)
         if ok and result == 'TOGGLE' then
             visible, elapsed = not visible, 0.8
-            if visible then failed = false end
+            if visible then failed, catalog_requested = false, true end
         end
     end
     elapsed = elapsed + math.min(dt or 0, 1)
@@ -75,8 +75,8 @@ function mod.on_tick(ctx, dt)
     running = enabled
     if result ~= last then ctx.log(result); last = result end
     if started then ctx.report('active', '正在显示当前地图未拾取的奇波蛋') end
-    if enabled and catalog_pending then
-        catalog_pending = false
+    if enabled and catalog_requested then
+        catalog_requested = false
         local read, text = pcall(execute, ctx, catalog_source)
         ctx.write_state('egg-catalog-probe.txt', read and text or ('ERROR ' .. tostring(text)))
     elseif not enabled and not failed then
